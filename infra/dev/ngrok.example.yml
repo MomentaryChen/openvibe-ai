@@ -1,0 +1,19 @@
+# Optional ngrok config (alternative to: ngrok http 8088)
+#
+# Setup:
+#   1. ngrok config add-authtoken <token>
+#   2. copy infra/dev/ngrok.example.yml infra/dev/ngrok.yml
+#   3. Put your token in ngrok.yml (that file is gitignored)
+#   4. docker compose -f infra/dev/docker-compose.yml up -d --build
+#   5. ngrok start gateway --config infra/dev/ngrok.yml
+#   6. pwsh scripts/print-ngrok-env.ps1
+
+version: 3
+
+agent:
+  authtoken: YOUR_NGROK_AUTHTOKEN
+
+endpoints:
+  - name: gateway
+    upstream:
+      url: 8088

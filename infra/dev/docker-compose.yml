@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: openvibe-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-openvibe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-openvibe}
+      POSTGRES_DB: ${POSTGRES_DB:-openvibe}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-openvibe} -d ${POSTGRES_DB:-openvibe}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ../../
+      dockerfile: packages/ai-engine/Dockerfile
+    container_name: openvibe-backend
+    env_file:
+      - ../../.env
+    environment:
+      CHROMA_PERSIST_DIRECTORY: /app/packages/ai-engine/chroma
+      DATABASE_URL: postgresql://${POSTGRES_USER:-openvibe}:${POSTGRES_PASSWORD:-openvibe}@postgres:5432/${POSTGRES_DB:-openvibe}
+    expose:
+      - "8000"
+    volumes:
+      - ../../packages/database/semantic-cache.jsonl:/app/packages/database/semantic-cache.jsonl
+      - backend-chroma-data:/app/packages/ai-engine/chroma
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../../
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Empty = same-origin relative URLs via nginx gateway (/api)
+        NEXT_PUBLIC_API_URL: ""
+    container_name: openvibe-frontend
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    expose:
+      - "3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  line-bot:
+    build:
+      context: ../../
+      dockerfile: apps/line-bot/Dockerfile
+    container_name: openvibe-line-bot
+    env_file:
+      - ../../.env
+    environment:
+      AI_ENGINE_URL: http://backend:8000/api/v1/recommend
+      DATABASE_URL: postgresql://${POSTGRES_USER:-openvibe}:${POSTGRES_PASSWORD:-openvibe}@postgres:5432/${POSTGRES_DB:-openvibe}
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ../../
+      dockerfile: infra/dev/nginx/Dockerfile
+    container_name: openvibe-gateway
+    ports:
+      - "${PUBLIC_GATEWAY_PORT:-8088}:80"
+    depends_on:
+      - frontend
+      - backend
+      - line-bot
+    restart: unless-stopped
+
+volumes:
+  backend-chroma-data:
+  postgres-data:

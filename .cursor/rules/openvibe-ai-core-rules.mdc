@@ -1,0 +1,93 @@
+---
+description: Core architecture and coding standards for openvibe-ai
+alwaysApply: true
+---
+
+# openvibe-ai Core Rules
+
+## Project Vision
+
+openvibe-ai is an open-source, context-aware decision engine for urban life.
+It recommends 1-3 highly personalized choices based on current vibes such as weather, time, mood, and group size.
+
+## Monorepo Structure (Required)
+
+- Keep top-level structure in monorepo format:
+  - `apps/` for runnable applications and APIs
+  - `packages/` for reusable libraries and domain modules
+  - `docs/` for architecture and product documentation
+- Place new code in the correct root directory instead of creating ad-hoc top-level folders.
+
+## Tech Stack Defaults
+
+- Use Python `3.11+` for backend code.
+- Use `FastAPI` for backend HTTP services.
+- Design AI integration to be vendor-agnostic by default. Never bind architecture to a single provider SDK.
+- Keep database schema extensible for POI types including both `RESTAURANT` and `ENTERTAINMENT`.
+
+## AI Vendor Abstraction (Strict)
+
+- openvibe-ai must not be tightly coupled to any single AI vendor (for example Google, OpenAI, Anthropic).
+- Route model calls through an internal provider abstraction layer (for example `AIProvider`, `ModelRouter`, `InferenceGateway`) rather than calling vendor SDKs directly from business logic.
+- Keep provider adapters isolated in provider-specific modules under `packages/ai-engine/`.
+
+### Why this is mandatory
+
+- Cost optimization: route simple tasks to low-cost models and reserve premium models for complex group decisions.
+- High availability: support fast failover across providers on outage, timeout, or rate-limit events.
+- Privacy and localization: allow self-hosted/local model backends (for example Ollama, Mistral) without rewriting application logic.
+
+### Implementation requirements (FastAPI/Python)
+
+- Business/domain services must depend on provider-agnostic interfaces, not vendor SDK clients.
+- Configure model/provider selection via settings and runtime routing rules (no hardcoded single-vendor dependency paths).
+- Implement retry and fallback policies across providers with clear timeout/rate-limit handling.
+- Log provider/model usage and fallback decisions with structured telemetry for observability and tuning.
+
+## AI Prompt Separation (Strict)
+
+- Never hardcode AI system prompts directly in Python source files.
+- Store system prompts as separate `.txt` or `.md` files under `packages/ai-engine/prompts/`.
+- Python code should load prompt content from files, not inline multiline strings.
+
+### Example
+
+```python
+# ❌ Bad
+SYSTEM_PROMPT = "You are a city vibe recommender..."
+
+# ✅ Good
+prompt_path = "packages/ai-engine/prompts/recommendation-system.md"
+system_prompt = load_text(prompt_path)
+```
+
+## Python Code Quality
+
+- All Python functions must include type hints for parameters and return values.
+- All Python functions must include clear docstrings describing purpose, inputs, outputs, and key behavior.
+
+### Example
+
+```python
+def recommend_options(vibe: str, group_size: int) -> list[str]:
+    """Return personalized activity recommendations for the current vibe.
+
+    Args:
+        vibe: Current contextual vibe derived from weather/time/mood.
+        group_size: Number of people in the group.
+
+    Returns:
+        A ranked list of recommendation identifiers.
+    """
+    ...
+```
+
+## Naming Convention
+
+- Use kebab-case for folder names and file names.
+- Avoid snake_case or camelCase for file-system naming.
+
+### Example
+
+- `packages/ai-engine/` (good)
+- `packages/ai_engine/` (bad)

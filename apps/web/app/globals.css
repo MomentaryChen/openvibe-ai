@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0a0a0a;
+  color: #f5f5f5;
+  font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .page-shell {
+    @apply relative min-h-screen overflow-hidden px-4 py-8 text-[#f5f5f5] sm:px-6 sm:py-10;
+  }
+
+  .page-bg {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 42%),
+      radial-gradient(circle at 82% 8%, rgba(129, 140, 248, 0.12), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(15, 23, 42, 0.9), #050505 55%);
+  }
+
+  .glass-panel {
+    @apply rounded-3xl border border-white/10 bg-white/[0.04] shadow-glow backdrop-blur-xl;
+  }
+
+  .section-label {
+    @apply text-xs font-medium uppercase tracking-[0.22em] text-cyan-300/75;
+  }
+
+  .input-field {
+    @apply w-full resize-none rounded-2xl border border-white/10 bg-black/40 p-4 text-base text-white outline-none transition placeholder:text-white/35 focus:border-cyan-300/50 focus:shadow-glow-sm disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-medium text-white/90 transition hover:border-white/25 hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 px-6 py-4 text-base font-semibold text-black shadow-glow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  }
+
+  .chip {
+    @apply rounded-xl border px-5 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .chip-active {
+    @apply border-cyan-300/60 bg-cyan-400/15 text-cyan-50 shadow-glow-sm;
+  }
+
+  .chip-idle {
+    @apply border-white/15 bg-white/[0.04] text-white/75 hover:border-white/25 hover:bg-white/[0.08];
+  }
+}

@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pydantic
+openai
+google-generativeai
+anthropic
+requests
+httpx
+psycopg[binary]

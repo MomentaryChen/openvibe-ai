@@ -1,0 +1,36 @@
+# VCS and editor artifacts
+.git
+.gitignore
+.cursor
+.idea
+.vscode
+
+# Python environments and caches
+venv
+.venv
+**/__pycache__
+**/*.pyc
+
+# Node artifacts
+node_modules
+**/node_modules
+apps/web/.next
+apps/web/out
+
+# Build and logs
+**/dist
+**/build
+*.log
+
+# Local env/secrets
+.env
+.env.*
+!.env.example
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Runtime/generated workspace files
+terminals
+agent-transcripts

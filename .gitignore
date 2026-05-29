@@ -1,0 +1,82 @@
+# Generated LINE rich menu asset (created by setup-rich-menu.py)
+apps/line-bot/rich-menu-default.png
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache and artifacts
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+**/venv/
+**/.venv/
+
+# Node.js
+node_modules/
+**/node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
+.next/
+**/.next/
+out/
+**/out/
+
+# Turborepo / monorepo tooling
+.turbo/
+
+# Build and distribution
+build/
+dist/
+**/build/
+**/dist/
+*.log
+
+# IDE and editor
+.idea/
+.vscode/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local runtime / agent artifacts
+terminals/
+agent-transcripts/
+
+# Generated caches
+**/semantic-cache.jsonl
+packages/database/openvibe.db
+
+# Local ngrok tunnels
+infra/dev/ngrok.yml
+infra/dev/ngrok.yml.log
+infra/dev/ngrok.yml.log.*
+infra/dev/ngrok.yml.log.*.*
+infra/dev/ngrok.yml.log.*.*.*
+infra/dev/ngrok.yml.log.*.*.*.*
+infra/dev/ngrok.yml.log.*.*.*.*.*
+infra/dev/ngrok.yml.log.*.*.*.*.*.*
+infra/dev/ngrok.yml.log.*.*.*.*.*.*.*
